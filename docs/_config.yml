@@ -77,8 +77,11 @@ project:
   # Teaser shown full width directly under the hero.
   # Put the file in assets/figures/. Use "" for src to hide the teaser.
   # An .mp4 here is embedded as a muted, looping, autoplaying video instead.
+  # For a video, set `poster` to a still frame of it: shown while the video
+  # loads, and in its place until the video file exists. Ignored for images.
   teaser:
     src: "figures/teaser.jpg"
+    poster: ""          # e.g. "figures/teaser-poster.jpg"
     alt: "Describe the figure for screen readers and for when the image fails to load."
     caption: "A short caption. **Bold the takeaway** so a skimming reader gets it in one line."
 

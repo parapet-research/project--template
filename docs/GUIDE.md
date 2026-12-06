@@ -34,8 +34,8 @@ for the first one.
 ## 1. What you are getting
 
 A single scrolling page with a sticky navigation bar, containing: a title block
-with your authors and links, a teaser figure, and then whatever sections you
-write — abstract, method, results, ablations, citation.
+with your authors and links, a teaser figure or video, and then whatever
+sections you write — abstract, method, results, ablations, citation.
 
 Included without any work from you:
 
@@ -309,7 +309,8 @@ screenshot is typically a 400 KB JPEG with no visible difference. On macOS:
 sips -Z 2000 -s format jpeg -s formatOptions 90 big.png --out assets/figures/small.jpg
 ```
 
-Aim for the whole `assets/figures/` folder to come in under about 5 MB.
+Aim for the whole `assets/figures/` folder to come in under about 5 MB, not
+counting a teaser video.
 
 ### Putting a figure on the page
 
@@ -332,13 +333,16 @@ In `index.md`:
 | `pad` | `"true"` adds space inside the frame — use for vector diagrams and anything with a transparent background |
 | `plain` | `"true"` removes the frame — use for photos that already fill it |
 | `zoom` | `"false"` disables click-to-enlarge |
+| `poster` | Videos only. An image shown while the video loads — use a frame of the video |
 
 Use `width="wide"` sparingly — once or twice per page, for a figure that genuinely
 needs the room, such as a multi-panel comparison grid. It is an emphasis device
 and stops working if everything uses it.
 
 Point an `.mp4` at `src` and it is embedded as a muted, looping, autoplaying
-video instead of an image. Everything else works the same.
+video instead of an image. Everything else works the same. Give it a `poster`
+as well, and prepare the file as described in
+[step 10](#a-video-instead-of-an-image).
 
 ## 10. The teaser
 
@@ -361,6 +365,55 @@ you would rather it filled the content width, raise or delete the `max-height`
 in the `TEASER` block of `assets/css/main.css`.
 
 Set `src: ""` to remove the teaser entirely.
+
+### A video instead of an image
+
+A few seconds of video often shows what your method does better than a still
+figure can. Point `src` at an `.mp4` and add a `poster`:
+
+```yaml
+  teaser:
+    src: "figures/teaser.mp4"
+    poster: "figures/teaser-poster.jpg"
+    alt: "Description for screen readers."
+    caption: "**The takeaway in bold.** Then a sentence of explanation."
+```
+
+The video plays by itself, muted and on a loop, with no controls, so it reads
+as a moving figure rather than a clip to sit through. The same 76% height cap
+applies. There is no sound and no click-to-enlarge.
+
+**The `poster` is a still image shown while the video loads**, and shown in its
+place whenever the video cannot play: on a slow connection, on an iPhone in Low
+Power Mode, or before you have added the video at all. That last case is handy —
+you can publish with just the poster today and drop the video in later without
+touching any settings. Use a frame of the video itself, so nothing jumps when
+it starts playing.
+
+**Prepare the file with ffmpeg** (install it first — `brew install ffmpeg` or
+`apt install ffmpeg`):
+
+```bash
+ffmpeg -i input.mov -an -vf "scale=1600:-2" -c:v libx264 -crf 26 -preset slow \
+       -pix_fmt yuv420p -movflags +faststart assets/figures/teaser.mp4
+```
+
+In order, that drops the audio track (`-an`), which would never play anyway;
+scales the video to 1600 px wide; encodes it as H.264, the one format every
+browser plays; and moves the index to the front of the file (`+faststart`) so
+playback starts before the download finishes. Videos straight off an iPhone
+(HEVC) or exported as ProRes will not play in every browser until converted.
+
+Aim for **under about 5 MB**; a few seconds at this size usually lands around
+1–3 MB. If yours is bigger, raise `-crf` to 28 or 30 (higher means smaller and
+softer), or trim the clip by adding `-t 8` straight after `-i input.mov` to keep
+only the first eight seconds.
+
+Then take the poster from the finished video, so the two match exactly:
+
+```bash
+ffmpeg -i assets/figures/teaser.mp4 -frames:v 1 -q:v 3 assets/figures/teaser-poster.jpg
+```
 
 ## 11. Writing the page body
 
@@ -533,7 +586,8 @@ description: "One or two sentences."      # top of _config.yml
 social_preview: "figures/social-preview.jpg"
 ```
 
-Make a **1200×630** image — usually your teaser figure cropped — and put it in
+Make a **1200×630** image — usually your teaser figure cropped, or the poster
+of a teaser video — and put it in
 `assets/figures/`. Note the path is relative to `assets/`, like figure paths.
 
 To check it, paste your URL into any Slack channel or private message. Social
@@ -549,6 +603,7 @@ Before sharing the link:
 - [ ] Every figure has a meaningful `alt`
 - [ ] Placeholder figures deleted from `assets/figures/`
 - [ ] `assets/figures/` is under about 5 MB
+- [ ] If the teaser is a video: it has a `poster`, and it plays on a phone
 - [ ] Every nav item scrolls to its section
 - [ ] Equations render as maths, with no stray italics
 - [ ] BibTeX is correct and the copy button works
@@ -569,6 +624,7 @@ Before sharing the link:
 | Author shows initials instead of a photo | The `photo:` filename does not match the file in `assets/images/authors/`. Give just the filename, no path |
 | Build fails after editing YAML | Indentation. Use spaces, never tabs, and copy the shape of the surrounding lines |
 | Page loads slowly | An oversized figure. See [step 9](#9-your-figures) |
+| Teaser video shows only its poster, or an empty box | The video file is missing, its path is wrong, or it is in a format the browser cannot play (HEVC from an iPhone, ProRes). Check the filename, then re-encode it with the command in [step 10](#a-video-instead-of-an-image) |
 
 ## 19. Optional: preview on your own machine
 

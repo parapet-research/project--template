@@ -28,7 +28,8 @@ template targets it.
 ## 2. Fill in your content
 
 **`_config.yml`** — the page's frame. Title, venue, tagline, the buttons under
-the authors, the top-bar navigation, the teaser figure, and the BibTeX block.
+the authors, the top-bar navigation, the teaser (an image or a short video), and
+the BibTeX block.
 Set `url` and `baseurl` correctly or your CSS and images will 404 once deployed:
 
 | Where the site lives | `url` parameter in _config.yml | `baseurl` parameter in _config.yml |
@@ -64,12 +65,35 @@ Drop them in `assets/figures/` and reference them from `index.md`:
 | `pad` | `"true"` adds breathing room inside the frame — use for vector diagrams and anything with a transparent background. |
 | `plain` | `"true"` removes the frame entirely — use for photos that already fill it. |
 | `zoom` | `"false"` disables click-to-enlarge. |
+| `poster` | Videos only. An image shown while the video loads — use a frame of the video. |
 
 Some practical notes on figures:
 
 - **Resize photographs before committing them.** Anything wider than about
   2000 px is wasted on a web page and slows the first load. A 5 MB PNG
   screenshot is usually a 400 KB JPEG.
+
+**A video teaser.** Point `teaser.src` in `_config.yml` at an `.mp4` and it
+plays muted and looping under the title. Set `teaser.poster` to a still frame
+of it: the poster shows while the video loads, and in its place until the file
+exists, so you can publish before the video is ready.
+
+```yaml
+teaser:
+  src: "figures/teaser.mp4"
+  poster: "figures/teaser-poster.jpg"
+```
+
+Encode it as H.264 with no audio and keep it to a few MB. Files straight off an
+iPhone (HEVC) or exported as ProRes will not play in every browser:
+
+```bash
+ffmpeg -i input.mov -an -vf "scale=1600:-2" -c:v libx264 -crf 26 -preset slow \
+       -pix_fmt yuv420p -movflags +faststart assets/figures/teaser.mp4
+ffmpeg -i assets/figures/teaser.mp4 -frames:v 1 -q:v 3 assets/figures/teaser-poster.jpg
+```
+
+Still too big? Raise `-crf` (28, 30) or shorten the clip.
 
 ## 4. Publish it
 
